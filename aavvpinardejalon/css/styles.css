@@ -1405,15 +1405,21 @@ button, input, textarea {
     text-underline-offset: 3px;
 }
 
-.footer-credit {
-    display: block;
-    margin-top: 0.25rem;
-    font-size: 0.74rem;
-    color: rgba(255, 255, 255, 0.45);
+.footer-credits {
+    flex-basis: 100%;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.52);
+    margin-top: 0.15rem;
 }
 
-.footer-credit a:hover {
-    color: rgba(255, 255, 255, 0.85);
+.footer-credits a {
+    color: rgba(255, 255, 255, 0.72);
+    font-weight: 600;
+    transition: color 0.2s ease;
+}
+
+.footer-credits a:hover {
+    color: var(--accent-gold);
     text-decoration: underline;
     text-underline-offset: 3px;
 }
@@ -2840,7 +2846,39 @@ body.cookie-modal-open {
 }
 
 .util-card-head {
+    display: block;
+    margin-bottom: 0;
+}
+
+.bento-accordion-trigger {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 0;
     margin-bottom: 1.25rem;
+    text-align: left;
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    cursor: default;
+}
+
+.bento-accordion-trigger:focus-visible {
+    outline: 2px solid var(--pine-interactive);
+    outline-offset: 4px;
+    border-radius: 10px;
+}
+
+.accordion-chevron {
+    display: none;
+}
+
+.bento-accordion-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
 .util-card-eyebrow {
@@ -3175,6 +3213,58 @@ body.cookie-modal-open {
 @media (max-width: 960px) {
     .barrio-util-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+@keyframes accordionFadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    .util-docs-card,
+    .util-guide-card {
+        padding: 1.2rem 1.35rem;
+    }
+
+    .bento-accordion-trigger {
+        cursor: pointer;
+        margin-bottom: 0;
+    }
+
+    .bento-card.is-open .bento-accordion-trigger {
+        margin-bottom: 1.1rem;
+    }
+
+    .accordion-chevron {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        background-color: var(--pine-soft);
+        color: var(--pine-primary);
+        font-size: 1.15rem;
+        font-weight: 800;
+        line-height: 1;
+        flex-shrink: 0;
+        transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .bento-card.is-open .accordion-chevron {
+        transform: rotate(180deg);
+        background-color: var(--pine-primary);
+        color: #FFFFFF;
+    }
+
+    .bento-accordion-content {
+        display: none;
+    }
+
+    .bento-card.is-open .bento-accordion-content {
+        display: flex;
+        animation: accordionFadeIn 0.22s ease;
     }
 }
 

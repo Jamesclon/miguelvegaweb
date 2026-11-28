@@ -735,6 +735,16 @@ function initInteractions() {
             buzonForm.reset();
         });
     }
+
+    document.querySelectorAll(".bento-accordion-trigger").forEach(trigger => {
+        trigger.addEventListener("click", () => {
+            if (window.innerWidth > 768) return;
+            const card = trigger.closest(".bento-card");
+            if (!card) return;
+            const isOpen = card.classList.toggle("is-open");
+            trigger.setAttribute("aria-expanded", String(isOpen));
+        });
+    });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
