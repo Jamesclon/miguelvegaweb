@@ -1405,6 +1405,19 @@ button, input, textarea {
     text-underline-offset: 3px;
 }
 
+.footer-credit {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.74rem;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.footer-credit a:hover {
+    color: rgba(255, 255, 255, 0.85);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 /* Modal de historias */
 .story-modal-backdrop {
     position: fixed;
