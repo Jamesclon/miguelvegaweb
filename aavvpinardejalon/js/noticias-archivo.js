@@ -220,7 +220,7 @@ function createNewsCardHtml(post) {
                     <span class="heart-icon">♥</span>
                     <span class="like-count">${currentLikes}</span>
                 </button>
-                <a href="index.html#participa" class="post-read-more">Comentar en Buzón &rarr;</a>
+                <button type="button" class="post-read-more news-read-btn" data-news-id="${escapeHtml(post.id)}">Leer comunicado completo &rarr;</button>
             </footer>
         </article>
     `;
@@ -429,6 +429,13 @@ function bindArchiveEvents() {
                 if (lightboxCaption) lightboxCaption.textContent = mediaBtn.dataset.caption || "";
                 lightbox.classList.add("is-open");
                 lightbox.setAttribute("aria-hidden", "false");
+                return;
+            }
+
+            const readBtn = e.target.closest(".news-read-btn");
+            if (readBtn && readBtn.dataset.newsId) {
+                const post = allNews.find(n => String(n.id) === String(readBtn.dataset.newsId));
+                if (post) openArchiveNewsModal(post);
             }
         });
     }
@@ -441,6 +448,74 @@ function bindArchiveEvents() {
             }
         });
     }
+
+    const newsModal = document.getElementById("news-reader-modal");
+    if (newsModal) {
+        newsModal.addEventListener("click", (e) => {
+            if (
+                e.target === newsModal ||
+                e.target.closest(".news-reader-close") ||
+                e.target.closest(".news-reader-close-btn")
+            ) {
+                closeArchiveNewsModal();
+            }
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && newsModal.classList.contains("is-open")) {
+                closeArchiveNewsModal();
+            }
+        });
+    }
+}
+
+function openArchiveNewsModal(post) {
+    const modal = document.getElementById("news-reader-modal");
+    if (!modal || !post) return;
+
+    const metaEl = document.getElementById("news-reader-meta");
+    const imgWrap = document.getElementById("news-reader-img-wrap");
+    const imgEl = document.getElementById("news-reader-img");
+    const titleEl = document.getElementById("news-reader-title");
+    const tagsEl = document.getElementById("news-reader-tags");
+    const bodyEl = document.getElementById("news-reader-body");
+
+    const metaText = [post.fecha || post.tiempoRelativo, post.ubicacion].filter(Boolean).join(" · ");
+    if (metaEl) metaEl.textContent = metaText;
+    if (titleEl) titleEl.textContent = post.titulo || "";
+
+    if (imgWrap && imgEl) {
+        if (post.imagen) {
+            imgEl.src = post.imagen;
+            imgEl.alt = post.titulo || "Imagen del comunicado";
+            imgWrap.hidden = false;
+        } else {
+            imgWrap.hidden = true;
+            imgEl.removeAttribute("src");
+        }
+    }
+
+    if (tagsEl) {
+        const etiquetas = Array.isArray(post.etiquetas) ? post.etiquetas : [];
+        tagsEl.innerHTML = etiquetas.map(tag => `<span class="hashtag">#${escapeHtml(tag)}</span>`).join("");
+    }
+
+    if (bodyEl) {
+        const textoLargo = post.contenidoCompleto || post.resumen || post.texto || "";
+        const parrafos = String(textoLargo).split(/\n\s*\n/).filter(Boolean);
+        bodyEl.innerHTML = parrafos.map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+    }
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+}
+
+function closeArchiveNewsModal() {
+    const modal = document.getElementById("news-reader-modal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
 }
 
 document.addEventListener("DOMContentLoaded", () => {

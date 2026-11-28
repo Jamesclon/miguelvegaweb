@@ -1,0 +1,32 @@
+{
+  "items": [
+    {
+      "titulo": "Estatutos de la Asociación Vecinal Pinar de Jalón",
+      "categoria": "Normativa",
+      "fecha": "2026",
+      "descripcion": "Estatutos oficiales inscritos conforme a la Ley Orgánica 1/2002.",
+      "archivo": "docs/estatutos-aavv-pinar-jalon.pdf"
+    },
+    {
+      "titulo": "Acta de la Asamblea General Anual 2026",
+      "categoria": "Actas",
+      "fecha": "21/03/2026",
+      "descripcion": "Resumen de acuerdos, aprobación de cuentas y prioridades del barrio.",
+      "archivo": "docs/acta-asamblea-2026.pdf"
+    },
+    {
+      "titulo": "Proyecto de Renaturalización RePinar",
+      "categoria": "Proyectos",
+      "fecha": "2025",
+      "descripcion": "Propuesta de anillo verde, parcela de C/ Aneto y refugio de fauna en el Canal del Duero.",
+      "archivo": "docs/proyecto-repinar.pdf"
+    },
+    {
+      "titulo": "Dossier de Movilidad: AUVASA y Transporte Escolar",
+      "categoria": "Movilidad",
+      "fecha": "2026",
+      "descripcion": "Peticiones vecinales de mejora de frecuencias de autobús y rutas escolares.",
+      "archivo": "docs/dossier-movilidad-pinar-jalon.pdf"
+    }
+  ]
+}

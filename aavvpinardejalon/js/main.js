@@ -231,8 +231,40 @@ const FALLBACK_DATA = {
             categoria: "Fiestas",
             pie: "Vídeo resumen del desfile de disfraces y animación en la Plaza Everest 🎭🎶"
         }
+    ],
+    documentos: [
+        {
+            titulo: "Estatutos de la Asociación Vecinal Pinar de Jalón",
+            categoria: "Normativa",
+            fecha: "2026",
+            descripcion: "Estatutos oficiales inscritos conforme a la Ley Orgánica 1/2002.",
+            archivo: "docs/estatutos-aavv-pinar-jalon.pdf"
+        },
+        {
+            titulo: "Acta de la Asamblea General Anual 2026",
+            categoria: "Actas",
+            fecha: "21/03/2026",
+            descripcion: "Resumen de acuerdos, aprobación de cuentas y prioridades del barrio.",
+            archivo: "docs/acta-asamblea-2026.pdf"
+        },
+        {
+            titulo: "Proyecto de Renaturalización RePinar",
+            categoria: "Proyectos",
+            fecha: "2025",
+            descripcion: "Propuesta de anillo verde, parcela de C/ Aneto y refugio de fauna en el Canal del Duero.",
+            archivo: "docs/proyecto-repinar.pdf"
+        },
+        {
+            titulo: "Dossier de Movilidad: AUVASA y Transporte Escolar",
+            categoria: "Movilidad",
+            fecha: "2026",
+            descripcion: "Peticiones vecinales de mejora de frecuencias de autobús y rutas escolares.",
+            archivo: "docs/dossier-movilidad-pinar-jalon.pdf"
+        }
     ]
 };
+
+let loadedFeedNews = [];
 
 function escapeHtml(str = "") {
     return String(str)
@@ -413,6 +445,7 @@ async function loadFeed() {
 
     const todasLasNoticias = await fetchCollection("data/noticias.json", "noticias");
     const noticias = todasLasNoticias.slice(0, 3);
+    loadedFeedNews = noticias;
 
     container.innerHTML = noticias.map(post => {
         const etiquetas = Array.isArray(post.etiquetas) ? post.etiquetas : [];
@@ -420,7 +453,6 @@ async function loadFeed() {
         const allTagsString = [categoriaPrincipal, ...etiquetas].join(" ");
         const metaTime = [post.tiempoRelativo, post.ubicacion].filter(Boolean).join(" · ");
         const textoResumen = post.resumen || post.texto || "";
-        const urlDestino = post.enlaceUrl || post.enlace || `noticias.html#${post.id}`;
 
         const tagsHtml = etiquetas.map(tag => `
             <button type="button" class="hashtag" data-tag="${escapeHtml(categoriaPrincipal)}">#${escapeHtml(tag)}</button>
@@ -455,11 +487,92 @@ async function loadFeed() {
                         <span class="heart-icon">♥</span>
                         <span class="like-count">${Number(post.likes) || 0}</span>
                     </button>
-                    <a href="${escapeHtml(urlDestino)}" class="post-read-more">Ver comunicado completo &rarr;</a>
+                    <button type="button" class="post-read-more news-read-btn" data-news-id="${escapeHtml(post.id)}">Leer comunicado completo &rarr;</button>
                 </footer>
             </article>
         `;
     }).join("");
+}
+
+function openNewsReaderModal(post) {
+    const modal = document.getElementById("news-reader-modal");
+    if (!modal || !post) return;
+
+    const metaEl = document.getElementById("news-reader-meta");
+    const imgWrap = document.getElementById("news-reader-img-wrap");
+    const imgEl = document.getElementById("news-reader-img");
+    const titleEl = document.getElementById("news-reader-title");
+    const tagsEl = document.getElementById("news-reader-tags");
+    const bodyEl = document.getElementById("news-reader-body");
+
+    const metaText = [post.fecha || post.tiempoRelativo, post.ubicacion].filter(Boolean).join(" · ");
+    if (metaEl) metaEl.textContent = metaText;
+    if (titleEl) titleEl.textContent = post.titulo || "";
+
+    if (imgWrap && imgEl) {
+        if (post.imagen) {
+            imgEl.src = post.imagen;
+            imgEl.alt = post.titulo || "Imagen del comunicado";
+            imgWrap.hidden = false;
+        } else {
+            imgWrap.hidden = true;
+            imgEl.removeAttribute("src");
+        }
+    }
+
+    if (tagsEl) {
+        const etiquetas = Array.isArray(post.etiquetas) ? post.etiquetas : [];
+        tagsEl.innerHTML = etiquetas.map(tag => `<span class="hashtag">#${escapeHtml(tag)}</span>`).join("");
+    }
+
+    if (bodyEl) {
+        const textoLargo = post.contenidoCompleto || post.resumen || post.texto || "";
+        const parrafos = String(textoLargo).split(/\n\s*\n/).filter(Boolean);
+        bodyEl.innerHTML = parrafos.map(p => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`).join("");
+    }
+
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+}
+
+function closeNewsReaderModal() {
+    const modal = document.getElementById("news-reader-modal");
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+}
+
+async function loadDocuments() {
+    const container = document.getElementById("docs-container");
+    if (!container) return;
+
+    const docs = await fetchCollection("data/documentos.json", "documentos");
+    if (docs.length === 0) {
+        container.innerHTML = `<li class="doc-empty">No hay documentos publicados por el momento.</li>`;
+        return;
+    }
+
+    container.innerHTML = docs.map(doc => `
+        <li class="doc-item">
+            <div class="doc-item-main">
+                <span class="doc-pdf-badge" aria-hidden="true">PDF</span>
+                <div class="doc-item-info">
+                    <span class="doc-item-meta">${escapeHtml(doc.categoria || "Documento")} · ${escapeHtml(doc.fecha || "")}</span>
+                    <h4 class="doc-item-title">${escapeHtml(doc.titulo)}</h4>
+                    ${doc.descripcion ? `<p class="doc-item-desc">${escapeHtml(doc.descripcion)}</p>` : ""}
+                </div>
+            </div>
+            <a href="${escapeHtml(doc.archivo || "#")}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="doc-download-btn"
+               aria-label="Descargar ${escapeHtml(doc.titulo)}">
+                Descargar &darr;
+            </a>
+        </li>
+    `).join("");
 }
 
 async function loadHomeGallery() {
@@ -577,6 +690,32 @@ function initInteractions() {
             const hashtagBtn = e.target.closest(".hashtag");
             if (hashtagBtn && hashtagBtn.dataset.tag) {
                 filterPosts(hashtagBtn.dataset.tag);
+                return;
+            }
+
+            const readBtn = e.target.closest(".news-read-btn");
+            if (readBtn && readBtn.dataset.newsId) {
+                const post = loadedFeedNews.find(n => String(n.id) === String(readBtn.dataset.newsId));
+                if (post) openNewsReaderModal(post);
+            }
+        });
+    }
+
+    const newsModal = document.getElementById("news-reader-modal");
+    if (newsModal) {
+        newsModal.addEventListener("click", (e) => {
+            if (
+                e.target === newsModal ||
+                e.target.closest(".news-reader-close") ||
+                e.target.closest(".news-reader-close-btn") ||
+                e.target.closest(".news-reader-cta")
+            ) {
+                closeNewsReaderModal();
+            }
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && newsModal.classList.contains("is-open")) {
+                closeNewsReaderModal();
             }
         });
     }
@@ -604,7 +743,8 @@ document.addEventListener("DOMContentLoaded", () => {
         loadStories(),
         loadEvents(),
         loadFeed(),
-        loadHomeGallery()
+        loadHomeGallery(),
+        loadDocuments()
     ]);
 });
 

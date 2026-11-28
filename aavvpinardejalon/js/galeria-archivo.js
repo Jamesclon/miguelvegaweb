@@ -329,16 +329,47 @@ function renderLightboxSlide() {
     if (item.tipo === "video") {
         const embedUrl = getEmbedVideoUrl(item.url);
         if (embedUrl) {
-            stage.innerHTML = `
-                <div class="lightbox-video-wrapper">
-                    <iframe class="lightbox-iframe"
-                            src="${embedUrl}"
-                            title="${item.titulo}"
-                            frameborder="0"
-                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                            allowfullscreen></iframe>
-                </div>
-            `;
+            const canLoadThirdParty = window.AAVV_COOKIES
+                ? window.AAVV_COOKIES.hasThirdPartyConsent()
+                : false;
+
+            if (canLoadThirdParty) {
+                stage.innerHTML = `
+                    <div class="lightbox-video-wrapper">
+                        <iframe class="lightbox-iframe"
+                                src="${embedUrl}"
+                                title="${item.titulo}"
+                                frameborder="0"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen></iframe>
+                    </div>
+                `;
+            } else {
+                stage.innerHTML = `
+                    <div class="cookie-blocked-box" data-cookie-blocked-embed>
+                        <span class="cookie-blocked-icon" aria-hidden="true">🎬</span>
+                        <h3>Contenido externo bloqueado</h3>
+                        <p>Este vídeo requiere aceptar cookies de terceros para reproducirse.</p>
+                        <div class="cookie-blocked-actions">
+                            <button type="button" class="cookie-btn cookie-btn-accept" id="lightbox-enable-cookies-btn">
+                                Aceptar cookies de terceros y ver vídeo
+                            </button>
+                            <button type="button" class="cookie-btn cookie-btn-neutral" data-open-cookie-settings>
+                                Configurar cookies
+                            </button>
+                        </div>
+                    </div>
+                `;
+
+                const enableBtn = document.getElementById("lightbox-enable-cookies-btn");
+                if (enableBtn) {
+                    enableBtn.addEventListener("click", () => {
+                        if (window.AAVV_COOKIES) {
+                            window.AAVV_COOKIES.enableThirdPartyCookies();
+                        }
+                    });
+                }
+            }
         } else {
             const posterUrl = item.miniatura || item.miniaturaFallback || "";
             stage.innerHTML = `
@@ -501,6 +532,13 @@ function setupGalleryInteractions() {
         if (e.key === "Escape") closeLightbox();
         if (e.key === "ArrowLeft") navigateLightbox(-1);
         if (e.key === "ArrowRight") navigateLightbox(1);
+    });
+
+    // Re-renderiza la diapositiva abierta si el usuario cambia su consentimiento de cookies
+    window.addEventListener("aavv:cookies-updated", () => {
+        if (modal && modal.classList.contains("is-open") && state.currentIndex !== -1) {
+            renderLightboxSlide();
+        }
     });
 }
 

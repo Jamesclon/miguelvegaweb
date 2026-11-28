@@ -62,6 +62,7 @@ collections:
               - { label: "Autor", name: "autor", widget: "string", default: "AAVV Pinar de Jalón" }
               - { label: "Imagen opcional", name: "imagen", widget: "image", required: false }
               - { label: "Resumen / Texto de la publicación", name: "resumen", widget: "text" }
+              - { label: "Contenido completo del comunicado (opcional)", name: "contenidoCompleto", widget: "text", required: false }
               - label: "Etiquetas / Hashtags (sin #)"
                 name: "etiquetas"
                 widget: "list"
@@ -126,4 +127,25 @@ collections:
                 options: ["Fiestas", "Deportes", "Naturaleza", "Comunidad"]
                 default: "Comunidad"
               - { label: "Pie de foto / Descripción o hashtags", name: "pie", widget: "text" }
+
+      # 5. Gestión de Documentación y Transparencia (data/documentos.json)
+      - name: "documentos"
+        label: "📄 Documentación y Transparencia (PDFs)"
+        file: "data/documentos.json"
+        format: "json"
+        fields:
+          - label: "Documentos descargables"
+            name: "items"
+            widget: "list"
+            summary: "{{fields.categoria}} · {{fields.titulo}}"
+            fields:
+              - { label: "Título del documento", name: "titulo", widget: "string" }
+              - label: "Categoría"
+                name: "categoria"
+                widget: "select"
+                options: ["Normativa", "Actas", "Proyectos", "Movilidad", "Otros"]
+                default: "Actas"
+              - { label: "Fecha o año", name: "fecha", widget: "string" }
+              - { label: "Descripción breve", name: "descripcion", widget: "string", required: false }
+              - { label: "Archivo PDF (subir o indicar ruta en docs/)", name: "archivo", widget: "file" }
 
